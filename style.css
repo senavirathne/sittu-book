@@ -1,3 +1,8 @@
+@page {
+    size: A4;
+    margin: 0;
+}
+
 body {
     background-color: #e0e0e0;
     margin: 0;
@@ -6,9 +11,12 @@ body {
     flex-direction: column;
     align-items: center;
     padding: 20px;
+    /* Print the coloured banners even when "Background graphics" is off. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
 }
 
-.page {
+.sheet {
     width: 210mm;
     min-height: 297mm;
     background: #fdfdfd;
@@ -18,7 +26,7 @@ body {
     box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
 
-.category-row {
+.section {
     position: relative;
     padding-top: 84px;
     padding-bottom: 8px;
@@ -26,12 +34,12 @@ body {
     border-bottom: 4px double #2e7d32;
 }
 
-.category-row:last-child {
+.section:last-child {
     border-bottom: none;
 }
 
 /* --- Top Left Banner Styling --- */
-.price-banner-container {
+.section-header {
     position: absolute;
     top: 5px;
     left: 0;
@@ -41,7 +49,7 @@ body {
     filter: drop-shadow(2px 3px 2px rgba(0,0,0,0.3));
 }
 
-.page-badge {
+.page-number {
     background-color: #ffeb3b;
     color: #000;
     font-weight: 900;
@@ -55,11 +63,11 @@ body {
     line-height: 1.1;
 }
 
-.page-badge span {
+.page-number span {
     font-size: 1.3em;
 }
 
-.price-text-box {
+.price {
     background-color: #d32f2f;
     color: white;
     font-size: 1.6em;
@@ -70,34 +78,28 @@ body {
     position: relative;
 }
 
-/* Red Arrow Tail */
-.price-text-box::after {
+/* Arrow tip: stretches with the price box and overlaps it by 1px so no seam shows. */
+.price::before,
+.price::after {
     content: '';
     position: absolute;
-    right: -20px;
     top: 0;
-    width: 0;
-    height: 0;
-    border-top: 19px solid transparent;
-    border-bottom: 19px solid transparent;
-    border-left: 20px solid #d32f2f;
+    bottom: 0;
+    left: calc(100% - 1px);
+    width: 21px;
+    background-color: #d32f2f;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
-/* Blue Triangle behind the arrow */
-.blue-triangle {
-    width: 0;
-    height: 0;
-    border-top: 20px solid transparent;
-    border-bottom: 20px solid transparent;
-    border-left: 20px solid #0d47a1;
-    position: absolute;
-    right: -25px;
-    top: 0;
+/* The same tip in blue, shifted right and drawn behind. */
+.price::before {
     z-index: -1;
+    transform: translateX(5px);
+    background-color: #0d47a1;
 }
 
 /* --- Top Right Free Item --- */
-.free-item-container {
+.free-item {
     position: absolute;
     top: 0;
     right: 0;
@@ -110,7 +112,7 @@ body {
     text-align: left;
 }
 
-.free-badge {
+.free-item-label {
     grid-column: 2;
     color: #d32f2f;
     font-weight: 900;
@@ -121,7 +123,7 @@ body {
     margin-bottom: 2px;
 }
 
-.free-item-img {
+.free-item-image {
     grid-column: 1;
     grid-row: 1 / 3;
     display: block;
@@ -141,7 +143,7 @@ body {
 }
 
 /* --- Products Layout --- */
-.items-flex-container {
+.items {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     column-gap: 10px;
@@ -149,7 +151,7 @@ body {
     align-items: end;
 }
 
-.item-card {
+.item {
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -194,15 +196,29 @@ body {
     transform: translateX(-50%);
     width: 100%;
     text-align: center;
+    white-space: pre-line; /* a "\n" in the name starts a new line */
     color: #fff;
     font-weight: bold;
     font-size: 0.75em;
     line-height: 1.2;
     z-index: 10;
-    text-shadow: 
-        -1px -1px 0 #d32f2f,  
+    text-shadow:
+        -1px -1px 0 #d32f2f,
          1px -1px 0 #d32f2f,
         -1px  1px 0 #d32f2f,
          1px  1px 0 #d32f2f,
          0px  2px 2px rgba(0,0,0,0.8);
+}
+
+@media print {
+    body {
+        background: none;
+        padding: 0;
+    }
+
+    .sheet {
+        background: none;
+        margin: 0;
+        box-shadow: none;
+    }
 }
